@@ -1,26 +1,175 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --paper: #fbf7f2;
+  --paper-deep: #f6efe6;
+  --blush: #f2d7d9;
+  --blush-soft: #f8e9ea;
+  --rose: #c9858f;
+  --rose-deep: #a8636e;
+  --sage: #a3b18a;
+  --sage-deep: #7d8c66;
+  --ink: #4a3b3d;
+  --ink-soft: #7a6a6c;
+  --line: #e8d9d3;
+  color-scheme: light;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-paper: var(--paper);
+  --color-paper-deep: var(--paper-deep);
+  --color-blush: var(--blush);
+  --color-blush-soft: var(--blush-soft);
+  --color-rose: var(--rose);
+  --color-rose-deep: var(--rose-deep);
+  --color-sage: var(--sage);
+  --color-sage-deep: var(--sage-deep);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-line: var(--line);
+  --font-serif: var(--font-cormorant);
+  --font-script: var(--font-pinyon);
+  --font-sans: var(--font-jost);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-cormorant), Georgia, serif;
+  overflow-x: hidden;
+  font-variant-numeric: lining-nums;
+}
+
+/* faint paper grain */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.35;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .42 0 0 0 0 .4 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.eyebrow {
+  font-family: var(--font-jost), sans-serif;
+  font-size: 0.68rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.script {
+  font-family: var(--font-pinyon), cursive;
+  font-weight: 400;
+}
+
+.field {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  padding: 0.8rem 1rem;
+  font-size: 1.1rem;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.field:focus {
+  border-color: var(--rose);
+  box-shadow: 0 0 0 3px rgba(201, 133, 143, 0.15);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-family: var(--font-jost), sans-serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  padding: 0.9rem 1.6rem;
+  border: 1px solid var(--rose);
+  color: var(--rose-deep);
+  background: transparent;
+  transition: background 0.25s, color 0.25s;
+  cursor: pointer;
+}
+.btn:hover {
+  background: var(--rose);
+  color: white;
+}
+.btn-solid {
+  background: var(--rose);
+  color: white;
+}
+.btn-solid:hover {
+  background: var(--rose-deep);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+/* the blush-tinted map look */
+.map-tint {
+  filter: grayscale(1) sepia(0.35) hue-rotate(300deg) saturate(0.9) brightness(1.06) contrast(0.88);
+}
+
+.map-tint-soft {
+  filter: sepia(0.25) hue-rotate(300deg) saturate(0.85) brightness(1.02) contrast(0.95);
+}
+
+@keyframes pin-pulse {
+  0% { transform: scale(0.6); opacity: 0.55; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+.pin-pulse {
+  animation: pin-pulse 2.2s ease-out infinite;
+}
+
+@keyframes sway {
+  0%, 100% { transform: rotate(-1.5deg); }
+  50% { transform: rotate(1.5deg); }
+}
+.sway {
+  animation: sway 7s ease-in-out infinite;
+}
+
+/* falling petals: the outer span falls and spins, the inner one sways side to side */
+.petal-fall {
+  position: absolute;
+  top: 0;
+  opacity: 0.7;
+  will-change: transform;
+  animation-name: petal-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+.petal-sway {
+  display: block;
+  animation-name: petal-sway;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+@keyframes petal-fall {
+  from { transform: translateY(-8vh) rotate(0deg); }
+  to { transform: translateY(108vh) rotate(var(--spin)); }
+}
+@keyframes petal-sway {
+  from { transform: translateX(calc(var(--sway) * -1)); }
+  to { transform: translateX(var(--sway)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sway, .pin-pulse { animation: none; }
+  .petal-sky { display: none; }
+  html { scroll-behavior: auto; }
 }
