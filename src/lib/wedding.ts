@@ -54,7 +54,7 @@ export type WeddingEvent = {
   dateLabel: string;
   timeLabel?: string;
   start: string; // ISO, IST
-  end?: string;
+  end?: string; // for all-day events: the last day, inclusive
   allDay?: boolean;
   venue?: Venue;
 };
@@ -70,11 +70,13 @@ export const events: WeddingEvent[] = [
   {
     slug: "panthakal",
     name: "Panthakal",
-    subtitle: "The Pandal Post Ceremony",
+    subtitle: "Pandal Post Ceremony & Nalungu",
     blurb:
-      "The first pandal post is raised and blessed, opening the wedding festivities at the groom's home.",
-    dateLabel: "Friday, 29 January 2027",
-    start: "2027-01-29",
+      "The first pandal post is raised and blessed on Thursday at the groom's home, followed by the Nalungu celebrations on Thursday and Friday.",
+    dateLabel: "Thursday 28 & Friday 29 January 2027",
+    timeLabel: "Panthakal on the 28th · Nalungu on the 28th & 29th",
+    start: "2027-01-28",
+    end: "2027-01-29", // all-day: last day, inclusive
     allDay: true,
     venue: {
       name: "Groom's Residence",
@@ -246,7 +248,7 @@ export const sides: Record<Side, SideConfig> = {
       "Together with their families, Rexiline and Richard invite you to celebrate their wedding on Sunday, 31 January 2027 in Chennai.",
     events: events.map((e) =>
       e.slug === "panthakal"
-        ? { ...e, blurb: "The first pandal post is raised and blessed, opening the wedding festivities.", venue: engagementVenue }
+        ? { ...e, blurb: "The first pandal post is raised and blessed on Thursday, followed by the Nalungu celebrations on Thursday and Friday.", venue: engagementVenue }
         : e.slug === "wedding"
           ? { ...e, blurb: "Rexiline and Richard exchange their vows before God, family and friends." }
           : e,
@@ -267,6 +269,13 @@ export const sides: Record<Side, SideConfig> = {
     },
   },
 };
+
+/** All-day range as calendar dates (YYYYMMDD); the end is exclusive, as calendars expect. */
+export function allDayRange(e: WeddingEvent): [string, string] {
+  const last = new Date(`${e.end ?? e.start}T00:00:00Z`);
+  const after = new Date(last.getTime() + 86400000).toISOString().slice(0, 10);
+  return [e.start.replace(/-/g, ""), after.replace(/-/g, "")];
+}
 
 export function mapsSearchUrl(v: Venue) {
   if (v.link) return v.link;

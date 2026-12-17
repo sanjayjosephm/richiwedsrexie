@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
-import type { Side, WeddingEvent } from "@/lib/wedding";
+import { allDayRange, type Side, type WeddingEvent } from "@/lib/wedding";
 import { Blossom } from "./Florals";
 import Reveal from "./Reveal";
 import VenueMap from "./VenueMap";
@@ -34,7 +34,7 @@ function Petal({ size }: { size: number }) {
 function googleCalUrl(e: WeddingEvent, pairName: string) {
   const fmt = (iso: string) => new Date(iso).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const dates = e.allDay
-    ? `${e.start.replace(/-/g, "")}/${new Date(new Date(e.start).getTime() + 86400000).toISOString().slice(0, 10).replace(/-/g, "")}`
+    ? allDayRange(e).join("/")
     : `${fmt(e.start)}/${fmt(e.end ?? e.start)}`;
   const p = new URLSearchParams({
     action: "TEMPLATE",

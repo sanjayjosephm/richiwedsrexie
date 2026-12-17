@@ -1,4 +1,4 @@
-import { sides } from "@/lib/wedding";
+import { allDayRange, sides } from "@/lib/wedding";
 
 function stamp(iso: string) {
   return new Date(iso).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
@@ -14,10 +14,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
   if (!e) return new Response("Not found", { status: 404 });
 
   const when = e.allDay
-    ? [
-        `DTSTART;VALUE=DATE:${e.start.replace(/-/g, "")}`,
-        `DTEND;VALUE=DATE:${new Date(new Date(e.start).getTime() + 86400000).toISOString().slice(0, 10).replace(/-/g, "")}`,
-      ]
+    ? [`DTSTART;VALUE=DATE:${allDayRange(e)[0]}`, `DTEND;VALUE=DATE:${allDayRange(e)[1]}`]
     : [`DTSTART:${stamp(e.start)}`, `DTEND:${stamp(e.end ?? e.start)}`];
 
   const ics = [
